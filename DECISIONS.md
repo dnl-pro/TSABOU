@@ -28,3 +28,17 @@ Une décision par semaine au moins : le problème, deux options, le choix, la ra
 **Option B.** Origine à un coin réel : le coin du mur gauche et du mur du fond, au sol, vu par quelqu'un qui entre.
 
 **Choix : B.** Chaque cote mesurée depuis un coin s'écrit telle quelle dans la scène, sans soustraction ; et l'axe -z est le regard de quelqu'un qui entre, ce qui est aussi le regard par défaut de NKXR.
+
+## Décision : construire le programme sur la machine de Dinel (7 décembre 2026)
+
+**Le problème.** Le dépôt se construit avec Nkentseu (NKXR, NKRenderer, NKRHI) au commit `a2d0e46` et Jenga 2.11.0 (voir le README). Sur la machine de Dinel, Nkentseu n'est pas à `C:/tools/Nkentseu`, le kit local `R3D-22oct` ne contient pas NKXR, et Jenga est en version 2.8.9. Le programme ne peut donc pas être construit, et le temps d'image de Dinel, que le jalon exige de chaque membre sur sa propre machine, ne peut pas être mesuré.
+
+**Option 1.** Cloner Nkentseu avec ses sous-modules au commit `a2d0e46`, mettre Jenga à jour en 2.11.0, construire NKRenderer et NKXR, puis le dépôt, comme le dit le README.
+
+**Option 2.** Écrire pour la machine de Dinel un petit simulateur à deux caméras avec NKRenderer seul (le kit local), et mesurer avec lui.
+
+**Le choix.** L'option 1.
+
+**La raison.** La mesure doit porter sur le programme que l'équipe livre, avec ses réglages : sinon les chiffres de Fredy et de Dinel ne se comparent pas, et `MESURES.md` perd son sens. L'option 2 mesurerait un autre programme. Le coût (téléchargement et construction longs) est accepté.
+
+**Conséquence.** Tant que la construction n'est pas faite, la ligne de Dinel reste vide dans `MESURES.md` : elle sera remplie avec la vraie mesure, jamais avec une valeur estimée. Les cotes de la salle, que Dinel doit relever au mètre ruban, restent à faire sur place.
