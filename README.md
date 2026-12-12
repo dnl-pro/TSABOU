@@ -6,17 +6,22 @@ Projet ANI-IA-5089 (RIHEN Academy), décembre 2026, sur NKXR et le simulateur, s
 
 ## Construire
 
-Il faut le moteur Nkentseu cloné avec ses sous-modules, et Jenga. Une fois, dans le dossier de Nkentseu :
+Windows x86_64. Il faut NKCode (qui fournit Jenga 2.12 ou plus et le compilateur) et le kit R3D 1.1.0, qui contient NKXR, NKRenderer, NKRHI et NKAudio. Le kit reste sur la machine de chacun : il n'est pas dans le dépôt (`Kits/` est ignoré par Git).
 
-```
-jenga build --target NKRenderer --config Release
-jenga build --target NKXR --config Release
-```
-
-Puis, à la racine de ce dépôt (si Nkentseu n'est pas dans `C:/tools/Nkentseu`, poser `NKENTSEU_ROOT`) :
+1. Télécharger le kit R3D 1.1.0, le décompresser, et poser le dossier `R3D` dans `Kits/` à la racine de ce dépôt. On doit avoir `Kits/R3D/R3D.jenga`.
+2. À la racine de ce dépôt, avec le Jenga de NKCode :
 
 ```
 jenga build --config Release
+```
+
+Jenga doit écrire `[kit R3D 1.1.0] charge depuis ...` au chargement. Si `jenga` répond une version inférieure à 2.12, c'est un autre Jenga qui passe en premier dans le PATH : appeler celui de NKCode par son chemin (`...\NKCode\tools\jenga.cmd`, depuis PowerShell : `cmd /c "<chemin>\jenga.cmd build --config Release"`).
+
+Problème connu avec le kit 1.1.0 : l'étape finale de la construction peut échouer sur `xcopy ... Kits/R3D/Externes/dxc`. L'exécutable est quand même construit ; copier alors à la main à côté de l'exe :
+
+```
+Copy-Item Kits\R3D\Externes\dxc\* Build\Bin\Release-Windows\SalleInfo -Recurse -Force
+Copy-Item Kits\R3D\Resources Build\Bin\Release-Windows\SalleInfo\Resources -Recurse -Force
 ```
 
 ## Lancer
@@ -38,8 +43,8 @@ Souris : la tête. ZQSD ou WASD : marcher. Échap : quitter.
 
 | Outil | Version |
 |---|---|
-| Nkentseu (NKXR, NKRenderer, NKRHI) | commit `a2d0e46` du 2 décembre 2026 |
-| Jenga | 2.11.0 |
+| Kit R3D (NKXR, NKRenderer, NKRHI, NKAudio) | 1.1.0 |
+| Jenga (fourni par NKCode) | 2.12.1 |
 
 ## Vidéo
 

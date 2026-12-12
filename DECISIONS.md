@@ -42,3 +42,15 @@ Une décision par semaine au moins : le problème, deux options, le choix, la ra
 **La raison.** La mesure doit porter sur le programme que l'équipe livre, avec ses réglages : sinon les chiffres de Fredy et de Dinel ne se comparent pas, et `MESURES.md` perd son sens. L'option 2 mesurerait un autre programme. Le coût (téléchargement et construction longs) est accepté.
 
 **Conséquence.** Tant que la construction n'est pas faite, la ligne de Dinel reste vide dans `MESURES.md` : elle sera remplie avec la vraie mesure, jamais avec une valeur estimée. Les cotes de la salle, que Dinel doit relever au mètre ruban, restent à faire sur place.
+## Decision : construire avec le kit R3D 1.1.0 et NKCode (Jenga 2.12.1)
+
+**Probleme.** Le formateur a publie le kit R3D 1.1.0, qui contient NKXR, NKRenderer, NKRHI et NKAudio et corrige la fenetre noire. La decision precedente (cloner Nkentseu au commit a2d0e46 dans C:/tools/Nkentseu, Jenga 2.11.0) n'est plus necessaire, et ce clone n'existe pas sur la machine de Dinel.
+
+**Option 1.** Garder TSABOU.jenga tel quel, qui compile les sources de Nkentseu.
+**Option 2.** Passer sur le kit R3D 1.1.0 : loadkit("R3D") et user3d() dans TSABOU.jenga, kit pose dans Kits/R3D, hors du depot.
+
+**Le choix.** L'option 2.
+
+**La raison.** Un seul kit suffit pour NKXR et le renderer, et c'est la version que le formateur corrige et soutient. Sur la machine de Dinel, jenga build compile Piece.cpp et main.cpp sans modification et produit SalleInfo.exe (Jenga 2.12.1, kit R3D 1.1.0).
+
+**Ce qui reste.** L'etape finale de jenga build echoue sur une copie xcopy du dossier dxc du kit : la copie se fait a la main (a signaler au formateur). L'avertissement ambientIntensity de main.cpp (ligne 253) est a corriger par Fredy. Les cotes de la salle restent a mesurer sur place, et le temps d'image n'est pas encore mesure.
