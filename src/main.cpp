@@ -59,6 +59,8 @@ namespace {
 		float32 echelleRendu = 1.f;
 		float32 echauffement = 120.f;
 		float32 echantillon = 600.f;
+		float32 deplacement = 0.f; // 0 : marche continue (ZQSD/WASD) ; 1 : téléportation (touche T)
+		float32 portee = 6.f;	   // téléportation : distance maximale au point visé, en mètres
 	};
 
 	Reglages LireReglages(const char *chemin) {
@@ -69,14 +71,50 @@ namespace {
 		salle::LireValeur(texte, "echelle_rendu", r.echelleRendu);
 		salle::LireValeur(texte, "mesure_echauffement", r.echauffement);
 		salle::LireValeur(texte, "mesure_echantillon", r.echantillon);
+		salle::LireValeur(texte, "deplacement", r.deplacement);
+		salle::LireValeur(texte, "teleport_portee", r.portee);
 		return r;
 	}
 
 	// La caméra d'un oeil : sa pose et SA projection (le champ de vision d'un
 	// oeil n'est pas symétrique : on le passe tel quel au renderer).
-	NkCamera3D CameraDeLOeil(const nkxr::NkXrView &vue) {
+	// ── Le déplacement par téléportation ─────────────────────────────────────
+	// La tête suivie reste la vérité : on ne réécrit jamais une pose. Se
+	// téléporter, c'est déplacer le MONDE sous la personne : un décalage ajouté à
+	// la position des deux yeux. Le point visé est l'intersection du regard avec
+	// le sol, gardé à 30 cm des murs.
+	struct Teleport {
+		math::NkVec3f decalage{ 0.f, 0.f, 0.f };
+		bool viseValide = false;
+		math::NkVec3f vise{ 0.f, 0.f, 0.f };
+	};
+
+	void Viser(Teleport &t, const nkxr::NkXrView &vue, const salle::Cotes &c, float32 portee) {
+		const math::NkVec3f oeil = vue.position + t.decalage;
+		const math::NkVec3f dir = nkxr::NkXrForward(vue.orientation);
+		t.viseValide = false;
+		if (dir.y > -0.05f) return; // on ne vise pas le sol
+		const float32 k = -oeil.y / dir.y;
+		math::NkVec3f p = oeil + dir * k;
+		const float32 dx = p.x - oeil.x, dz = p.z - oeil.z;
+		if (dx * dx + dz * dz > portee * portee) return;
+		const float32 marge = 0.30f;
+		if (p.x < marge || p.x > c.longueur - marge || p.z < marge || p.z > c.largeur - marge) return;
+		p.y = 0.f;
+		t.vise = p;
+		t.viseValide = true;
+	}
+
+	void Sauter(Teleport &t, const nkxr::NkXrView &vue) {
+		if (!t.viseValide) return;
+		const math::NkVec3f pieds{ vue.position.x + t.decalage.x, 0.f, vue.position.z + t.decalage.z };
+		t.decalage.x += t.vise.x - pieds.x;
+		t.decalage.z += t.vise.z - pieds.z;
+	}
+
+	NkCamera3D CameraDeLOeil(const nkxr::NkXrView &vue, const math::NkVec3f &decalage) {
 		NkCamera3DData cd;
-		cd.position = vue.position;
+		cd.position = vue.position + decalage;
 		cd.target = cd.position + nkxr::NkXrForward(vue.orientation);
 		cd.up = nkxr::NkXrUp(vue.orientation);
 		cd.fovY = (vue.fov.angleUp - vue.fov.angleDown) * 180.f / math::NK_PI_F;
@@ -197,10 +235,15 @@ int nkmain(const NkEntryState &state) {
 	}
 
 	bool tourne = true, enCours = false;
+	bool demandeSaut = false;
+	Teleport teleport;
+	const bool modeTeleport = reglages.deplacement >= 0.5f;
+	logger.Infof("[Salle] deplacement : %s\n", modeTeleport ? "teleportation (T)" : "marche continue (ZQSD/WASD)");
 	NkEventSystem &evenements = NkEvents();
 	evenements.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { tourne = false; });
 	evenements.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *ev) {
 		if (ev->GetKey() == NkKey::NK_ESCAPE) session->RequestExit();
+		if (ev->GetKey() == NkKey::NK_T) demandeSaut = true;
 	});
 	fenetre.ShowMouse(false);
 	fenetre.ClipMouseToClient(true);
@@ -236,6 +279,11 @@ int nkmain(const NkEntryState &state) {
 		// Les poses des deux yeux, prédites pour l'instant d'affichage.
 		nkxr::NkXrView vues[2];
 		const bool ontVues = session->LocateViews(stage, etat.predictedDisplayTime, vues);
+		if (modeTeleport && ontVues) {
+			Viser(teleport, vues[0], cotes, reglages.portee);
+			if (demandeSaut) Sauter(teleport, vues[0]);
+		}
+		demandeSaut = false;
 
 		if (etat.shouldRender && ontVues && rMain->BeginFrame()) {
 			NkICommandBuffer *cmd = rMain->GetCmd();
@@ -248,7 +296,7 @@ int nkmain(const NkEntryState &state) {
 				r3d->ResetFrame();
 				if (auto *mc = r->GetMaterialCollection()) mc->Upload();
 				NkSceneContext sctx;
-				sctx.camera = CameraDeLOeil(vues[e]);
+				sctx.camera = CameraDeLOeil(vues[e], teleport.decalage);
 				sctx.time = float32(trame) / 72.f;
 				sctx.ambientIntensity = 0.35f;
 				NkLightDesc plafonnier;
@@ -268,6 +316,18 @@ int nkmain(const NkEntryState &state) {
 				sctx.lights.PushBack(rebond);
 				r3d->BeginScene(sctx);
 				salle::Soumettre(r3d, r->GetMeshSystem(), cotes);
+				if (modeTeleport && teleport.viseValide) {
+					// Le point visé : un disque plat vert au sol.
+					NkDrawCall3D dc;
+					dc.mesh = r->GetMeshSystem()->GetSphere();
+					dc.transform = math::NkMat4f::Translate({ teleport.vise.x, 0.01f, teleport.vise.z }) *
+								   math::NkMat4f::Scale({ 0.35f, 0.02f, 0.35f });
+					dc.aabb = { { teleport.vise.x - 0.2f, 0.f, teleport.vise.z - 0.2f }, { teleport.vise.x + 0.2f, 0.05f, teleport.vise.z + 0.2f } };
+					dc.tint = { 0.15f, 0.85f, 0.30f };
+					dc.metallic = 0.f;
+					dc.roughness = 0.5f;
+					r3d->Submit(dc);
+				}
 				if (auto *graph = r->GetRenderGraph()) graph->Execute(cmd);
 				chaines[e]->ReleaseImage();
 			}

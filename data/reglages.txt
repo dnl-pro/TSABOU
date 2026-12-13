@@ -8,3 +8,8 @@ echelle_rendu 1.0       # 1.0 = une demi-fenêtre par oeil dans le simulateur
 # La mesure du temps d'image : trames ignorées au démarrage, puis trames relevées.
 mesure_echauffement 120
 mesure_echantillon 600
+
+# Le déplacement (jalon 2) : 0 = marche continue au clavier, 1 = téléportation.
+# En téléportation : viser le sol du regard, un disque vert montre le point, T pour y aller.
+deplacement 0
+teleport_portee 6.0     # distance maximale du point visé, en mètres
