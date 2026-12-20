@@ -1,5 +1,6 @@
 # Les cotes de la salle informatique, MESURÉES AU MÈTRE RUBAN par l'équipe.
 # En mètres, au centimètre (ex. 8.42). Une ligne : nom valeur.
+# Valeurs reportees depuis le releve du 14-12-2026 (docs/PIECE.md, par Dinel).
 # Tant qu'une cote est vide, le programme refuse de construire la salle :
 # on n'invente jamais une cote. Le plan coté est dans docs/PIECE.md.
 #
@@ -7,24 +8,24 @@
 #   longueur = le long du mur d'entrée ; largeur = le long du mur gauche.
 
 # 1 à 3 : la salle (cotes intérieures, de mur à mur)
-longueur
-largeur
-hauteur
+longueur 4.00
+largeur 4.00
+hauteur 2.50
 
 # 4 à 6 : la porte, dans le mur d'entrée
-porte_largeur
-porte_hauteur
-porte_depuis_coin        # du coin gauche au bord gauche de la porte
+porte_largeur 0.70
+porte_hauteur 2.00
+porte_depuis_coin 0.30        # du coin gauche au bord gauche de la porte
 
 # 7 à 11 : les deux fenêtres, dans le mur droit (mêmes dimensions)
-fenetre_largeur
-fenetre_hauteur
-fenetre_allege           # du sol au bas de la fenêtre
-fenetre1_depuis_coin     # du mur d'entrée au bord de la 1re fenêtre
-fenetre2_depuis_coin     # du mur d'entrée au bord de la 2e fenêtre
+fenetre_largeur 1.50
+fenetre_hauteur 1.30
+fenetre_allege 0.70        # du sol au bas de la fenêtre
+fenetre1_depuis_coin 0.20        # du mur d'entrée au bord de la 1re fenêtre
+# fenetre2_depuis_coin : sans objet, la salle n'a qu'une seule fenetre (docs/PIECE.md)
 
 # 12 à 15 : le tableau, sur le mur du fond
-tableau_largeur
-tableau_hauteur
-tableau_depuis_sol
-tableau_depuis_coin      # du coin gauche au bord gauche du tableau
+tableau_largeur 2.00
+tableau_hauteur 1.00
+tableau_depuis_sol 0.70
+tableau_depuis_coin 1.00        # du coin gauche au bord gauche du tableau

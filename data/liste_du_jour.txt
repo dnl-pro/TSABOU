@@ -1,0 +1,8 @@
+# La liste du jour : les postes signales en panne ce matin, un numero par ligne.
+# On la remplace chaque matin, sans recompiler. Ce qui suit # est un commentaire.
+# Liste d'essai pour le jalon 3, en attendant la numerotation relevee des postes.
+3
+7
+12
+14
+18

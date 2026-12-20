@@ -27,9 +27,12 @@ Toujours depuis la racine du dépôt (les données sont lues dans `data/`) :
 .\Build\Bin\Release-Windows\SalleInfo\SalleInfo.exe
 ```
 
-Souris : la tête. ZQSD ou WASD : marcher. Échap : quitter.
+Souris : la tête. ZQSD ou WASD : marcher (ou T pour se téléporter, avec `deplacement 1` dans `data/reglages.txt`). Échap : quitter.
+
+Le panneau de la liste du jour est accroché au mur du fond, à droite du tableau. Un ronronnement d'unité centrale est placé à son pied : il se rapproche quand on s'approche.
 
 - `data/piece.txt` : les cotes de la salle, mesurées au mètre ruban (le plan est dans `docs/PIECE.md`).
+- `data/liste_du_jour.txt` : les postes signalés en panne ce matin, affichés sur le panneau du mur du fond.
 - `data/reglages.txt` : l'écart interpupillaire, la hauteur des yeux, l'échelle de rendu, la durée de la mesure.
 - Le temps d'image est mesuré au démarrage et écrit dans `mesures/temps_image.txt` (voir `MESURES.md`).
 - Capture reproductible des deux yeux : `SALLE_POSE_FIXE=1`, `SALLE_CAPTURE=<trame>` (images dans `mesures/`).

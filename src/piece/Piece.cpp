@@ -115,6 +115,8 @@ namespace salle {
 		}
 		int manquantes = 0;
 		for (const Entree &e : kEntrees) {
+			// La 2e fenêtre est facultative : la salle relevée n'en a qu'une.
+			if (e.champ == &Cotes::fenetre2DepuisCoin) continue;
 			if (cotes.*(e.champ) <= 0.f) {
 				logger.Errorf("[Piece] cote manquante ou nulle dans %s : %s\n", chemin, e.nom);
 				++manquantes;
@@ -156,12 +158,13 @@ namespace salle {
 		{
 			Ouverture fen[2] = { { c.fenetre1DepuisCoin, c.fenetreLargeur, c.fenetreAllege, c.fenetreAllege + c.fenetreHauteur },
 								 { c.fenetre2DepuisCoin, c.fenetreLargeur, c.fenetreAllege, c.fenetreAllege + c.fenetreHauteur } };
-			if (fen[1].debut < fen[0].debut) {
+			const int nombre = (c.fenetre2DepuisCoin > 0.f) ? 2 : 1; // une ou deux fenêtres
+			if (nombre == 2 && fen[1].debut < fen[0].debut) {
 				const Ouverture t = fen[0];
 				fen[0] = fen[1];
 				fen[1] = t;
 			}
-			Decouper(W, H, fen, 2, [&](float32 u0, float32 u1, float32 y0, float32 y1) {
+			Decouper(W, H, fen, nombre, [&](float32 u0, float32 u1, float32 y0, float32 y1) {
 				Pave(r3d, m, { L + e * 0.5f, (y0 + y1) * 0.5f, W - (u0 + u1) * 0.5f }, { e, y1 - y0, u1 - u0 }, teinteDroite);
 			});
 		}

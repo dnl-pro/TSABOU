@@ -42,6 +42,8 @@
 
 #include "piece/Piece.h"
 #include "mesure/TempsImage.h"
+#include "interface/Panneau.h"
+#include "interface/Son.h"
 
 #include <cstdlib> // getenv : nom de la machine et crochets de capture
 
@@ -154,6 +156,15 @@ int nkmain(const NkEntryState &state) {
 		return 1;
 	}
 	const Reglages reglages = LireReglages("data/reglages.txt");
+	// Le panneau de la liste du jour, sur le mur du fond, à droite du tableau.
+	interface::Panneau panneau;
+	interface::ChargerListe("data/liste_du_jour.txt", panneau);
+	{
+		const float32 debut = cotes.tableauDepuisCoin + cotes.tableauLargeur + 0.10f; // 10 cm après le tableau
+		const float32 fin = cotes.longueur - 0.10f;
+		panneau.largeur = (fin - debut < 0.80f) ? (fin - debut) : 0.80f;
+		panneau.centre = { debut + panneau.largeur * 0.5f, 1.50f, 0.03f };
+	}
 	const uint64 trameCapture = EnvU64("SALLE_CAPTURE", 0);
 	const uint64 trameSortie = EnvU64("SALLE_SORTIE", 0);
 
@@ -194,6 +205,9 @@ int nkmain(const NkEntryState &state) {
 	const uint32 oeilH = uint32(float32(H) * reglages.echelleRendu);
 	logger.Infof("[Salle] %s, api %s, rendu %ux%u par oeil, ecart interpupillaire %.1f mm\n",
 				 session->GetSystemInfo().systemName, NkGraphicsApiName(device->GetApi()), oeilL, oeilH, reglages.ipdMm);
+
+	// Le son placé : le ronronnement d'une unité centrale, au pied du panneau.
+	interface::DemarrerSon({ panneau.centre.x, 0.50f, 0.40f });
 
 	// ── Le rendu : un compositeur 2D, et un renderer 3D par oeil ─────────────
 	NkRendererConfig cfgMain = NkRendererConfig::For2D(device->GetApi(), W, H);
@@ -279,6 +293,8 @@ int nkmain(const NkEntryState &state) {
 		// Les poses des deux yeux, prédites pour l'instant d'affichage.
 		nkxr::NkXrView vues[2];
 		const bool ontVues = session->LocateViews(stage, etat.predictedDisplayTime, vues);
+		// L'oreille suit la tête, décalage de déplacement compris.
+		if (ontVues) interface::PlacerOreille(vues[0].position + teleport.decalage, vues[0].orientation);
 		if (modeTeleport && ontVues) {
 			Viser(teleport, vues[0], cotes, reglages.portee);
 			if (demandeSaut) Sauter(teleport, vues[0]);
@@ -316,6 +332,7 @@ int nkmain(const NkEntryState &state) {
 				sctx.lights.PushBack(rebond);
 				r3d->BeginScene(sctx);
 				salle::Soumettre(r3d, r->GetMeshSystem(), cotes);
+				interface::Soumettre(r3d, r->GetMeshSystem(), panneau);
 				if (modeTeleport && teleport.viseValide) {
 					// Le point visé : un disque plat vert au sol.
 					NkDrawCall3D dc;
@@ -335,6 +352,13 @@ int nkmain(const NkEntryState &state) {
 				r2d->DrawImage(cibles[0]->GetColorResult(), { 0.f, 0.f, float32(W) * 0.5f, float32(H) });
 				r2d->DrawImage(cibles[1]->GetColorResult(), { float32(W) * 0.5f, 0.f, float32(W) * 0.5f, float32(H) });
 				r2d->FillRect({ float32(W) * 0.5f - 1.f, 0.f, 2.f, float32(H) }, { 0.f, 0.f, 0.f, 1.f });
+			}
+			// Le texte du panneau, projeté dans chaque oeil : ancré au panneau, pas à l'écran.
+			if (auto *texte = rMain->GetTextRenderer()) {
+				const NkFontHandle police = texte->GetDefaultFont();
+				for (uint32 e = 0; e < 2; ++e)
+					interface::Ecrire(texte, police, panneau, vues[e], teleport.decalage, float32(e) * float32(W) * 0.5f,
+									  float32(W) * 0.5f, float32(H));
 			}
 			rMain->Present();
 			rMain->EndFrame();
@@ -380,6 +404,7 @@ int nkmain(const NkEntryState &state) {
 	}
 	nkxr::NkXrSession::Destroy(session);
 	NkRenderer::Destroy(rMain);
+	interface::ArreterSon();
 	NkDeviceFactory::Destroy(device);
 	fenetre.Close();
 	return 0;

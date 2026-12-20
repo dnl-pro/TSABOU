@@ -42,3 +42,20 @@ Une décision par semaine au moins : le problème, deux options, le choix, la ra
 **La raison.** La mesure doit porter sur le programme que l'équipe livre, avec ses réglages : sinon les chiffres de Fredy et de Dinel ne se comparent pas, et `MESURES.md` perd son sens. L'option 2 mesurerait un autre programme. Le coût (téléchargement et construction longs) est accepté.
 
 **Conséquence.** Tant que la construction n'est pas faite, la ligne de Dinel reste vide dans `MESURES.md` : elle sera remplie avec la vraie mesure, jamais avec une valeur estimée. Les cotes de la salle, que Dinel doit relever au mètre ruban, restent à faire sur place.
+## S3 : comment écrire le panneau dans l'espace
+
+**Problème.** Le panneau de la liste du jour doit être lisible dans la salle, accroché au mur, et pas collé à l'écran comme une interface de jeu de bureau.
+
+**Option A.** Dessiner le texte dans une texture hors écran, puis poser cette texture sur un rectangle 3D.
+**Option B.** Poser le support du panneau en 3D, et écrire le texte par le compositeur, à l'endroit où chaque ligne se projette dans chaque oeil (avec la pose et le champ de vision de cet oeil, décalage de déplacement compris), à une taille qui suit la distance.
+
+**Choix : B.** Une texture de texte par panneau demande une cible hors écran de plus et un renderer 2D de plus, pour un texte qui change une fois par jour. La projection tient en une vingtaine de lignes, le texte reste net à toute distance (il est tracé à la résolution de l'oeil, comme une couche quad), et il reste ancré au panneau quand la tête bouge. Limite assumée : le texte ne passe pas derrière un objet qui masquerait le panneau ; dans une salle sans obstacle entre l'entrée et le mur du fond, cela n'arrive pas.
+
+## S3 : quel son placer
+
+**Problème.** La pièce doit avoir un son placé, et nous n'avons pas encore enregistré la vraie salle.
+
+**Option A.** Attendre l'enregistrement du ronronnement réel des postes (extension prévue).
+**Option B.** Synthétiser un ronronnement grave (110 Hz) avec NKAudio, et le placer en 3D au pied du panneau.
+
+**Choix : B, puis A.** Le son synthétisé permet de vérifier dès cette semaine toute la chaîne (source placée, oreille mise à jour avec la tête et le déplacement, atténuation avec la distance). Le jour où l'enregistrement existe, il remplace l'échantillon sans rien changer d'autre. Sans périphérique audio, le programme continue sans son et le journalise.
