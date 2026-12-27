@@ -33,6 +33,7 @@ Le panneau de la liste du jour est accroché au mur du fond, à droite du tablea
 
 - `data/piece.txt` : les cotes de la salle, mesurées au mètre ruban (le plan est dans `docs/PIECE.md`).
 - `data/liste_du_jour.txt` : les postes signalés en panne ce matin, affichés sur le panneau du mur du fond.
+- `data/postes.txt` : les postes de la salle (numéro et position de l'écran, relevés au mètre ruban ; vide tant que le relevé n'est pas fait).
 - `data/reglages.txt` : l'écart interpupillaire, la hauteur des yeux, l'échelle de rendu, la durée de la mesure.
 - Le temps d'image est mesuré au démarrage et écrit dans `mesures/temps_image.txt` (voir `MESURES.md`).
 - Capture reproductible des deux yeux : `SALLE_POSE_FIXE=1`, `SALLE_CAPTURE=<trame>` (images dans `mesures/`).

@@ -1,0 +1,11 @@
+# Les postes de la salle : UN POSTE PAR LIGNE, "numero x y z", séparés par des espaces.
+# Mètres, dans le repère de la salle (voir data/piece.txt et docs/PIECE.md) :
+#   x : du mur gauche vers le mur droit ; y : du sol vers le plafond ; z : du mur du fond
+#   vers le mur d'entrée. (x, y, z) est le CENTRE DE L'ÉCRAN du poste.
+# Le numéro est celui écrit sur le poste dans la salle, pas un numéro choisi par nous.
+#
+# CE FICHIER EST VIDE VOLONTAIREMENT : les postes n'ont pas encore été relevés au
+# mètre ruban (numéro, position de l'écran). Tant qu'il ne contient aucun poste, le
+# programme refuse de les afficher. On n'invente jamais une position.
+# Forme d'une ligne (les lettres sont des emplacements, pas des valeurs) :
+# NUMERO X Y Z

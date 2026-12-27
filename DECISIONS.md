@@ -59,3 +59,16 @@ Une décision par semaine au moins : le problème, deux options, le choix, la ra
 **Option B.** Synthétiser un ronronnement grave (110 Hz) avec NKAudio, et le placer en 3D au pied du panneau.
 
 **Choix : B, puis A.** Le son synthétisé permet de vérifier dès cette semaine toute la chaîne (source placée, oreille mise à jour avec la tête et le déplacement, atténuation avec la distance). Le jour où l'enregistrement existe, il remplace l'échantillon sans rien changer d'autre. Sans périphérique audio, le programme continue sans son et le journalise.
+
+## S4 : comment un poste change d'écran
+
+**Problème.** Un poste en panne a l'écran noir ; une fois validé par la personne servie, il doit montrer qu'il est réparé. Il faut décider ce qui change à l'image, et d'où viennent les postes.
+
+**Option A.** Remplacer l'écran par un autre objet (un deuxième pavé, une image d'écran allumé) quand le poste est réparé.
+**Option B.** Garder le même pavé plat pour l'écran et ne changer que sa teinte : noir avec un témoin rouge en panne, vert clair une fois réparé.
+
+**Choix : B.** Deux états suffisent à ce que la personne doit voir (un écran éteint à visiter, un écran allumé une fois fait) ; un seul pavé par poste garde le nombre d'objets à dessiner égal au nombre de postes, ce qui compte pour le temps d'image mesuré au jalon 4. Une vraie image d'écran allumé pourra remplacer la teinte plus tard, sans changer l'état ni le fichier de postes.
+
+**D'où viennent les postes.** De `data/postes.txt`, une ligne par poste : le numéro écrit sur le poste, et la position du centre de son écran, relevées au mètre ruban. Le programme refuse un fichier sans poste, comme il refuse un `data/piece.txt` auquel il manque une cote : le fichier est vide tant que le relevé n'est pas fait, et aucune position n'est inventée.
+
+**Conséquence.** `src/interaction/Poste` est écrit mais pas encore branché dans `src/main.cpp` : il le sera quand les postes seront relevés.

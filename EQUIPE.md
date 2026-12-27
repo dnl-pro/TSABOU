@@ -5,7 +5,7 @@ Arrêté en semaine 1 (du 30 novembre au 6 décembre 2026). Chaque module a un r
 | Membre | Matricule | Modules |
 |---|---|---|
 | TABOUTSA NOUADJE Fredy Tresor | 22P074 | la boucle VR (tête, deux yeux, fin de trame), `src/piece/` (la salle aux cotes), `src/mesure/` (temps d'image, cadence), le déplacement, l'étude mesurée (`docs/ETUDE.md`) |
-| TSAYO ZANGUE Dinel | [À REMPLIR] | le relevé de la salle (`docs/PIECE.md`, `data/piece.txt`, photos), `src/interaction/` (les postes, les objets saisis et posés), `src/interface/` (le panneau, la liste du jour, le son placé), l'essai de la personne servie (`docs/ESSAI.md`) |
+| TSAYO ZANGUE Dinel | 22P077 | le relevé de la salle (`docs/PIECE.md`, `data/piece.txt`, photos), `src/interaction/` (les postes, les objets saisis et posés), `src/interface/` (le panneau, la liste du jour, le son placé), l'essai de la personne servie (`docs/ESSAI.md`) |
 
 ## Ce que chacun fait par jalon
 
